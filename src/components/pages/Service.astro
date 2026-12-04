@@ -1,0 +1,69 @@
+---
+import Site from '../../layouts/Site.astro';
+import Crumbs from '../ui/Crumbs.astro';
+import Slot from '../ui/Slot.astro';
+import Icon from '../ui/Icon.astro';
+import FaqBlock from '../ui/FaqBlock.astro';
+import FinalCta from '../ui/FinalCta.astro';
+import { ui, svc, sectors, benefits, steps, type Loc } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+import { getSettings, getServiceOverrides, getTestimonials, imgUrl, loc } from '../../lib/sanity';
+import { waHref } from '../../lib/utils';
+const { locale, slug } = Astro.props as { locale: Loc; slug: string };
+const base = svc(slug); const u = ui[locale]; const p = (x: string) => localePath(x, locale);
+const [settings, ov, reviews] = await Promise.all([getSettings(), getServiceOverrides(), getTestimonials()]);
+const o = ov.find((x) => x.slug === slug);
+const name = loc(o?.name, locale) || base.name[locale];
+const short = loc(o?.shortDescription, locale) || base.short[locale];
+const hero = o?.heroImage ? imgUrl(o.heroImage, 1200) : null;
+const sector = sectors[base.sector];
+const crumbs = [{ label: sector.name[locale], href: '/' + base.sector }, ...(base.parent ? [{ label: svc(base.parent).name[locale], href: '/' + base.parent }] : []), { label: name }];
+const scope = base.scope[locale];
+const related = (base.parent ? svc(base.parent).children! : sector.children).filter((s) => s !== slug).map(svc).slice(0, 3);
+const rel = reviews.filter((r) => !r.service || String(r.service).toLowerCase().includes(base.sector.split('-')[0]));
+const site = Astro.site ?? new URL('http://localhost:4321');
+const url = new URL(p('/' + slug), site).toString();
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Service', name, description: short, areaServed: { '@type': 'Country', name: 'Qatar' }, provider: { '@type': 'LocalBusiness', name: 'AL RAYA', url: new URL('/', site).toString() }, url },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: u.home, href: '/' }, ...crumbs].map((c: any, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label || c.name, item: c.href ? new URL(p(c.href), site).toString() : url })) },
+];
+const title = locale === 'ar' ? `${name} في قطر | الراية` : `${name} in Qatar | AL RAYA`;
+---
+<Site locale={locale} title={title} description={short} area={base.area} service={name} jsonld={ld}>
+  <section class="page-hero"><div class="wrap">
+    <Crumbs locale={locale} items={crumbs} />
+    <h1 data-enter>{name}</h1><p class="lead" data-enter>{short}</p>
+    <div class="btn-row" data-enter>
+      <a class="btn btn-primary" href={waHref(settings, base.area, locale, name)} rel="noopener"><Icon name="whatsapp" size={18} />{u.book}</a>
+      <a class="btn btn-ghost" href={p('/contact')}>{u.quote}</a>
+    </div></div></section>
+
+  <section class="sec"><div class="wrap split">
+    <div class="ps"><h2>{u.problem}</h2><p>{base.problem[locale]}</p></div>
+    <div class="ps"><h2>{u.solution}</h2><p>{base.solution[locale]}</p></div>
+  </div></section>
+
+  <section class="sec band"><div class="wrap split rev">
+    <Slot src={hero} alt={name} ratio="4/3" label={`${name}: service photo (woman technician/cleaner)`} />
+    <div><h2>{u.scope}</h2>
+      {scope.length ? <ul class="scope">{scope.map((s) => <li>{s}</li>)}</ul>
+        : import.meta.env.DEV ? <div class="dev-note"><strong>[Development placeholder]</strong> Service scope not supplied yet. Add it in the CMS: this block is hidden in production until then.</div> : null}
+      {base.children && <div class="sub-chips">{base.children.map((c) => <a class="chip" href={p('/' + c)}>{svc(c).name[locale]}</a>)}</div>}
+    </div>
+  </div></section>
+
+  <section class="sec"><div class="wrap"><h2 class="sec-h">{u.benefits}</h2>
+    <div class="benefits">{benefits.map((b) => <div><h3>{b.title[locale]}</h3><p>{b.text[locale]}</p></div>)}</div></div></section>
+
+  <section class="sec journey"><div class="wrap"><h2 class="sec-h">{u.process}</h2>
+    <ol class="steps"><span class="line" aria-hidden="true"></span>{steps.map((s) => <li><h3>{s.title[locale]}</h3><p>{s.text[locale]}</p></li>)}</ol></div></section>
+
+  {rel.length > 0 && <section class="sec reviews"><div class="wrap"><h2 class="sec-h">{u.reviews}</h2><div class="rev-grid">{rel.map((r) => <blockquote><p>{loc(r.text, locale)}</p><cite>{r.name}</cite></blockquote>)}</div></div></section>}
+
+  <FaqBlock locale={locale} slug={slug} />
+
+  <section class="sec"><div class="wrap"><h2 class="sec-h">{u.related}</h2>
+    <div class="rel-grid">{related.map((r) => <a class="rel" href={p('/' + r.slug)}><strong>{r.name[locale]}</strong><span>{r.short[locale]}</span></a>)}</div></div></section>
+
+  <FinalCta locale={locale} area={base.area} service={name} />
+</Site>

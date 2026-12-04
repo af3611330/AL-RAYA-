@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+import { ui, brand, type Loc, type Area } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+import { getSettings } from '../../lib/sanity';
+import { waHref } from '../../lib/utils';
+const { locale, area = 'pest', service } = Astro.props as { locale: Loc; area?: Area; service?: string };
+const s = await getSettings(); const u = ui[locale];
+---
+<section class="sec final" aria-labelledby="h-final">
+  <img class="final-mark" src="/logos/logo-icon-reversed.png" alt="" width="253" height="305" loading="lazy" />
+  <div class="wrap"><h2 id="h-final">{brand.finalHead[locale]}</h2>
+    <div class="btn-row"><a class="btn btn-primary" href={waHref(s, area, locale, service)} rel="noopener"><Icon name="whatsapp" size={18} />{u.bookNow}</a><a class="btn btn-ghost" href={localePath('/contact', locale)}>{u.quote}</a></div></div>
+</section>

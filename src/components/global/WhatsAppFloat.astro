@@ -1,0 +1,8 @@
+---
+import Icon from '../ui/Icon.astro';
+import { ui, type Loc, type Area } from '../../lib/content';
+import { waHref } from '../../lib/utils';
+import type { Settings } from '../../lib/sanity';
+const { locale, settings, area = 'pest', service } = Astro.props as { locale: Loc; settings: Settings; area?: Area; service?: string };
+---
+<a class="wa-float" href={waHref(settings, area, locale, service)} rel="noopener" aria-label={ui[locale].wa}><Icon name="whatsapp" size={28} /><span class="wa-text">{ui[locale].wa}</span></a>

@@ -1,0 +1,107 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../ui/Icon.astro';
+import Slot from '../ui/Slot.astro';
+import { ui, brand, sectors, svc, steps, faqs, meta, type Loc } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+import { getSettings, getHomeConfig, getTestimonials, getFaqs, loc } from '../../lib/sanity';
+import { waHref } from '../../lib/utils';
+const { locale } = Astro.props as { locale: Loc };
+const u = ui[locale]; const p = (x: string) => localePath(x, locale);
+const [settings, cfg, reviews, cmsFaqs] = await Promise.all([getSettings(), getHomeConfig(), getTestimonials(), getFaqs()]);
+const hidden = new Set(cfg?.hidden ?? []);
+const show = (k: string) => !hidden.has(k);
+const faqList = cmsFaqs.length ? cmsFaqs.map((f) => ({ q: loc(f.question, locale), a: loc(f.answer, locale) })) : faqs.map((f) => ({ q: f.q[locale], a: f.a[locale] }));
+const showReviews = show('reviews') && (reviews.length > 0 || import.meta.env.DEV);
+const drainItems = brand.drainItems[locale].split('|');
+const sec = sectors;
+---
+<Site locale={locale} title={meta.home[locale]} description={meta.homeDesc[locale]}>
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wrap">
+      <div>
+        <p class="kicker" data-enter>{brand.motto[locale]}</p>
+        <h1 id="h-hero" data-enter>{brand.tagline[locale]}</h1>
+        <p class="lead" data-enter>{brand.heroText[locale]}</p>
+        <div class="btn-row" data-enter>
+          <a class="btn btn-primary" href={waHref(settings, 'pest', locale)} rel="noopener"><Icon name="whatsapp" size={18} />{u.book}</a>
+          <a class="btn btn-ghost" href="#services">{u.explore}</a>
+        </div>
+      </div>
+      <div class="hero-stage" aria-hidden="true">
+        <svg class="rings" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190"/><circle cx="200" cy="200" r="150"/><circle cx="200" cy="200" r="110"/><path d="M10 200H390M200 10V390"/></svg>
+        <img class="shield" src="/logos/logo-icon-reversed.png" alt="" width="253" height="305" fetchpriority="high" />
+        <i class="float-dot d1"></i><i class="float-dot d2"></i><i class="float-dot d3"></i>
+      </div>
+    </div>
+  </section>
+
+  {show('trust') && <section class="trust" aria-label={u.benefits}><div class="wrap"><ul>{brand.trust.map((t) => <li>{t[locale]}</li>)}</ul></div></section>}
+
+  {show('intro') && <section class="sec" id="services" aria-labelledby="h-intro"><div class="wrap">
+    <div class="intro-head"><h2 id="h-intro">{brand.intro[locale]}</h2><p class="lead">{brand.introText[locale]}</p></div>
+    <div class="pillars">
+      <a class="pillar protect" href={p('/pest-control')}><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M32 6 10 14v16c0 14 9 24 22 28 13-4 22-14 22-28V14L32 6Z"/><path d="m22 32 8 8 14-16"/></svg><div><h3>{sec['pest-control'].verb[locale]}</h3><p>{sec['pest-control'].name[locale]}</p></div><span class="link-arrow">{u.learn}</span></a>
+      <a class="pillar clean" href={p('/cleaning')}><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M32 8c8 12 16 18 16 28a16 16 0 0 1-32 0c0-10 8-16 16-28Z"/><path d="M24 38a8 8 0 0 0 8 8"/></svg><div><h3>{sec.cleaning.verb[locale]}</h3><p>{sec.cleaning.name[locale]}</p></div><span class="link-arrow">{u.learn}</span></a>
+      <a class="pillar care" href={p('/home-care')}><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M8 30 32 10l24 20"/><path d="M14 28v26h36V28"/><path d="M32 46s-8-5-8-10a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 40 36c0 5-8 10-8 10Z"/></svg><div><h3>{sec['home-care'].verb[locale]}</h3><p>{sec['home-care'].name[locale]}</p></div><span class="link-arrow">{u.learn}</span></a>
+    </div></div></section>}
+
+  {show('pest') && <section class="sec spot" aria-labelledby="h-pest"><div class="wrap">
+    <h2 id="h-pest" class="sec-h">{sec['pest-control'].headline[locale]}</h2>
+    <ul class="rowlist">{sec['pest-control'].children.map((c) => <li><a href={p('/' + c)}><strong>{svc(c).name[locale]}</strong><span>{svc(c).scope[locale].slice(0, 3).join(' · ')}</span></a></li>)}</ul>
+    <div class="btn-row"><a class="btn btn-primary" href={p('/pest-control')}>{locale === 'ar' ? 'اكتشف خدمات مكافحة الحشرات' : 'Explore Pest Control Services'}</a></div>
+  </div></section>}
+
+  {show('drain') && <section class="sec drain" aria-labelledby="h-drain"><div class="wrap">
+    <h2 id="h-drain" class="sec-h">{brand.drainHead[locale]}</h2>
+    <div class="drain-grid">
+      <div class="drain-col bad"><h3>{u.problem}</h3><p>{svc('cleaning/drain-cleaning').problem[locale]}</p>
+        <svg class="pipe" viewBox="0 0 300 56" aria-hidden="true"><path d="M6 28H294"/><path class="clog" d="M120 28h60"/></svg></div>
+      <div class="drain-col good"><h3>{u.solution}</h3><ul>{drainItems.map((i) => <li>{i}</li>)}</ul>
+        <svg class="pipe" viewBox="0 0 300 56" aria-hidden="true"><path class="solid" d="M6 28H294"/><path class="flow" d="M6 28H294"/></svg></div>
+    </div>
+    <div class="btn-row"><a class="btn btn-primary" href={waHref(settings, 'cleaning', locale, svc('cleaning/drain-cleaning').name[locale])} rel="noopener">{locale === 'ar' ? 'اطلب تسليك المناهيل' : 'Request Drain Cleaning'}</a></div>
+  </div></section>}
+
+  {show('cleaning') && <section class="sec" aria-labelledby="h-clean"><div class="wrap edit">
+    <div><h2 id="h-clean">{sec.cleaning.headline[locale]}</h2><p class="lead">{sec.cleaning.intro[locale]}</p>
+      <Slot alt={sec.cleaning.name[locale]} ratio="5/4" label="Cleaning team at work (woman cleaner)" />
+      <div class="btn-row"><a class="btn btn-primary" href={p('/cleaning')}>{locale === 'ar' ? 'اكتشف خدمات التنظيف' : 'Explore Cleaning Services'}</a></div></div>
+    <ul class="edit-list">{sec.cleaning.children.filter((c) => c !== 'cleaning/drain-cleaning').map((c) => <li><a href={p('/' + c)}><strong>{svc(c).name[locale]}</strong><span aria-hidden="true">→</span><small>{svc(c).short[locale]}</small></a>
+      {svc(c).children && <div class="sub-chips">{svc(c).children!.map((k) => <a class="chip" href={p('/' + k)}>{svc(k).scope && svc(k).name[locale]}</a>)}</div>}</li>)}</ul>
+  </div></section>}
+
+  {show('care') && <section class="sec care-band" aria-labelledby="h-care"><div class="wrap care-grid">
+    <div><h2 id="h-care">{sec['home-care'].headline[locale]}</h2><p class="lead">{sec['home-care'].intro[locale]}</p>
+      <div class="care-opts">{sec['home-care'].children.map((c) => <a class="care-opt" href={p('/' + c)}><strong>{svc(c).name[locale]}</strong><span>{svc(c).short[locale]}</span></a>)}</div>
+      <div class="btn-row"><a class="btn btn-primary" href={p('/home-care')}>{locale === 'ar' ? 'اكتشف خدمات العمالة المنزلية' : 'Explore Home Care Services'}</a></div></div>
+    <Slot alt={sec['home-care'].name[locale]} ratio="4/5" label="Home care lifestyle (woman helper at home)" />
+  </div></section>}
+
+  {show('why') && <section class="sec" aria-labelledby="h-why"><div class="wrap why-grid">
+    <h2 id="h-why">{brand.whyHead[locale]}</h2>
+    <dl class="why-list">{brand.why.map((w) => <div><dt>{w.t[locale]}</dt><dd>{w.d[locale]}</dd></div>)}</dl>
+  </div></section>}
+
+  {showReviews && <section class="sec reviews" aria-labelledby="h-rev"><div class="wrap">
+    <h2 id="h-rev" class="sec-h">{brand.reviewsHead[locale]}</h2>
+    {reviews.length ? <div class="rev-grid">{reviews.map((r) => <blockquote><p>{loc(r.text, locale)}</p><cite>{r.name}{r.service ? ` · ${r.service}` : ''}</cite></blockquote>)}</div>
+      : <div class="dev-note"><strong>[Development placeholder]</strong> No verified customer testimonials in the CMS yet. This section is hidden in production until real, permitted reviews are published.</div>}
+  </div></section>}
+
+  {show('journey') && <section class="sec journey" aria-labelledby="h-jr"><div class="wrap">
+    <h2 id="h-jr" class="sec-h">{brand.journeyHead[locale]}</h2>
+    <ol class="steps"><span class="line" aria-hidden="true"></span>{steps.map((s) => <li><h3>{s.title[locale]}</h3><p>{s.text[locale]}</p></li>)}</ol>
+  </div></section>}
+
+  {show('faq') && <section class="sec" aria-labelledby="h-faq"><div class="wrap">
+    <h2 id="h-faq" class="sec-h">{u.faq}</h2>
+    <div class="faq-list">{faqList.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+  </div></section>}
+
+  <section class="sec final" aria-labelledby="h-final">
+    <img class="final-mark" src="/logos/logo-icon-reversed.png" alt="" width="253" height="305" loading="lazy" />
+    <div class="wrap"><h2 id="h-final">{brand.finalHead[locale]}</h2>
+      <div class="btn-row"><a class="btn btn-primary" href={waHref(settings, 'pest', locale)} rel="noopener"><Icon name="whatsapp" size={18} />{u.bookNow}</a><a class="btn btn-ghost" href={p('/contact')}>{u.contact}</a></div></div>
+  </section>
+</Site>

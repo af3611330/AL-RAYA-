@@ -1,0 +1,25 @@
+{
+  "name": "al-raya",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "build:studio": "cd sanity && npm install && npm run build",
+    "preview": "astro preview",
+    "studio": "cd sanity && sanity dev"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "@portabletext/to-html": "^6.0.0",
+    "@sanity/client": "^8.17.0",
+    "@sanity/image-url": "^2.2.0",
+    "astro": "^5.18.2",
+    "gsap": "^3.15.1",
+    "typescript": "^5.9.3"
+  }
+}

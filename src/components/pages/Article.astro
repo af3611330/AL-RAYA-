@@ -1,0 +1,29 @@
+---
+import Site from '../../layouts/Site.astro';
+import Crumbs from '../ui/Crumbs.astro';
+import Slot from '../ui/Slot.astro';
+import FinalCta from '../ui/FinalCta.astro';
+import { ui, svc, type Loc } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+import { getPosts, imgUrl, richText } from '../../lib/sanity';
+const { locale, slug } = Astro.props as { locale: Loc; slug: string };
+const u = ui[locale]; const p = (x: string) => localePath(x, locale);
+const posts = await getPosts(locale);
+const post = posts.find((x) => x.slug === slug)!;
+const related = posts.filter((x) => x.slug !== slug && x.category === post.category).slice(0, 3);
+const services = (post.relatedServices ?? []).map((s: string) => { try { return svc(s); } catch { return null; } }).filter(Boolean) as ReturnType<typeof svc>[];
+const site = Astro.site ?? new URL('http://localhost:4321');
+const url = new URL(p('/blog/' + slug), site).toString();
+const og = imgUrl(post.image, 1200);
+const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: post.title, datePublished: post.date, author: { '@type': 'Person', name: post.author || 'AL RAYA' }, image: og || undefined, mainEntityOfPage: url, publisher: { '@type': 'Organization', name: 'AL RAYA' } }];
+const share = encodeURIComponent(url);
+---
+<Site locale={locale} title={post.seoTitle || `${post.title} | AL RAYA`} description={post.seoDescription || post.excerpt || post.title} ogImage={og || undefined} jsonld={ld} altPath={p('/blog')}>
+  <section class="page-hero"><div class="wrap"><Crumbs locale={locale} items={[{ label: u.blog, href: '/blog' }, { label: post.title }]} /><h1 data-enter>{post.title}</h1></div></section>
+  <article class="sec"><div class="wrap"><Slot src={og} alt={post.title} ratio="21/9" /><div class="prose" style="margin-top:var(--space-4)" set:html={richText(post.body)} />
+    <p class="btn-row"><span>{u.share}:</span> <a class="chip" href={`https://wa.me/?text=${share}`} rel="noopener" target="_blank">WhatsApp</a> <a class="chip" href={`https://www.facebook.com/sharer/sharer.php?u=${share}`} rel="noopener" target="_blank">Facebook</a></p>
+    {services.length > 0 && <><h2>{u.related}</h2><div class="rel-grid">{services.map((s) => <a class="rel" href={p('/' + s.slug)}><strong>{s.name[locale]}</strong></a>)}</div></>}
+    {related.length > 0 && <><h2 style="margin-top:var(--space-5)">{u.related_articles}</h2><div class="post-grid">{related.map((x) => <a class="post-card" href={p('/blog/' + x.slug)}><h3>{x.title}</h3></a>)}</div></>}
+  </div></article>
+  <FinalCta locale={locale} />
+</Site>

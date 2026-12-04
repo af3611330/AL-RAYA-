@@ -1,0 +1,40 @@
+---
+import Logo from '../global/Logo.astro';
+import Icon from '../ui/Icon.astro';
+import { ui, sectors, svc, brand, type Loc } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+import { tel, display } from '../../lib/utils';
+import type { Settings } from '../../lib/sanity';
+const { locale, settings } = Astro.props as { locale: Loc; settings: Settings };
+const u = ui[locale]; const p = (x: string) => localePath(x, locale);
+const phones = [[u.pestLine, settings.phones.whatsappPestCleaning], [u.generalLine, settings.phones.general], [u.maidLine, settings.phones.housemaid]];
+---
+<footer class="site-footer on-navy">
+  <div class="wrap grid">
+    <div>
+      <Logo reversed height={52} />
+      <p class="foot-tag">{brand.tagline[locale]}</p>
+      <div class="social">
+        <a href={settings.social.facebook} rel="noopener" target="_blank" aria-label="Facebook"><Icon name="facebook" /></a>
+        <a href={settings.social.instagram} rel="noopener" target="_blank" aria-label="Instagram"><Icon name="instagram" /></a>
+      </div>
+    </div>
+    {(Object.keys(sectors) as (keyof typeof sectors)[]).map((k) => (
+      <nav aria-label={sectors[k].name[locale]}>
+        <h2 class="foot-h"><a href={p('/' + k)}>{sectors[k].name[locale]}</a></h2>
+        <ul>{sectors[k].children.map((c) => <li><a href={p('/' + c)}>{svc(c).name[locale]}</a></li>)}</ul>
+      </nav>
+    ))}
+    <div>
+      <h2 class="foot-h">{u.contact}</h2>
+      <ul class="contact-list">
+        {phones.map(([label, n]) => <li><span>{label}</span><a href={tel(n)} dir="ltr"><Icon name="phone" size={16} /> {display(n)}</a></li>)}
+        {settings.email && <li><a href={`mailto:${settings.email}`}><Icon name="mail" size={16} /> {settings.email}</a></li>}
+        {settings.address[locale] && <li><span><Icon name="pin" size={16} /> {settings.address[locale]}</span></li>}
+        {settings.hours && <li><span>{u.hours}: {settings.hours[locale]}</span></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap legal"><span>© {new Date().getFullYear()} AL RAYA | الراية. {u.rights}</span>
+    <span><a href={p('/about')}>{u.about}</a> · <a href={p('/blog')}>{u.blog}</a> · <a href={p('/contact')}>{u.contact}</a></span></div>
+</footer>

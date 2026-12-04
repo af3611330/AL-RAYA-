@@ -1,0 +1,8 @@
+---
+import About from './About.astro'; import Contact from './Contact.astro'; import Blog from './Blog.astro'; import Article from './Article.astro';
+import Sector from './Sector.astro'; import Service from './Service.astro';
+import { sectors, type Loc } from '../../lib/content';
+const { locale, slug } = Astro.props as { locale: Loc; slug: string };
+---
+{slug === 'about' ? <About locale={locale} /> : slug === 'contact' ? <Contact locale={locale} /> : slug === 'blog' ? <Blog locale={locale} />
+  : slug.startsWith('blog/') ? <Article locale={locale} slug={slug.slice(5)} /> : slug in sectors ? <Sector locale={locale} slug={slug as keyof typeof sectors} /> : <Service locale={locale} slug={slug} />}

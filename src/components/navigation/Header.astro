@@ -1,0 +1,51 @@
+---
+import Logo from '../global/Logo.astro';
+import Icon from '../ui/Icon.astro';
+import { ui, sectors, svc, type Loc, type Area } from '../../lib/content';
+import { localePath, stripLocale } from '../../lib/i18n';
+import { waHref } from '../../lib/utils';
+import type { Settings } from '../../lib/sanity';
+interface Props { locale: Loc; settings: Settings; area?: Area; altPath?: string; }
+const { locale, settings, area = 'pest', altPath } = Astro.props;
+const u = ui[locale];
+const here = stripLocale(Astro.url.pathname);
+const other: Loc = locale === 'en' ? 'ar' : 'en';
+const switchHref = altPath ?? localePath(here, other);
+const p = (path: string) => localePath(path, locale);
+const active = (path: string) => (path === '/' ? here === '/' : here === path || here.startsWith(path + '/'));
+const links = [
+  { href: '/', label: u.home }, { href: '/about', label: u.about },
+  { menu: true, label: u.services },
+  { href: '/blog', label: u.blog }, { href: '/contact', label: u.contact },
+];
+const sectorKeys = Object.keys(sectors) as (keyof typeof sectors)[];
+---
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a class="brand" href={p('/')} aria-label="AL RAYA | الراية"><Logo reversed height={44} /></a>
+    <nav class="nav" aria-label={u.menu} id="nav" data-nav>
+      <ul>
+        {links.map((l) => l.menu ? (
+          <li class="has-menu">
+            <button type="button" class="nav-link" aria-expanded="false" aria-controls="mega" data-menu-btn>{l.label}<Icon name="chevron" size={16} /></button>
+            <div class="mega" id="mega" hidden data-mega>
+              {sectorKeys.map((k) => (
+                <div class="mega-col">
+                  <a class="mega-head" href={p('/' + k)}>{sectors[k].name[locale]}</a>
+                  <ul>{sectors[k].children.map((c) => <li><a href={p('/' + c)}>{svc(c).name[locale]}</a></li>)}</ul>
+                </div>
+              ))}
+            </div>
+          </li>
+        ) : (
+          <li><a class="nav-link" href={p(l.href!)} aria-current={active(l.href!) ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="lang" href={switchHref} hreflang={other} lang={other} aria-label={u.langLabel}>{u.lang}</a>
+      <a class="btn btn-primary hide-sm" href={waHref(settings, area, locale)} rel="noopener"><Icon name="whatsapp" size={18} />{u.book}</a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav" data-nav-toggle><span class="sr">{u.menu}</span><i></i><i></i><i></i></button>
+    </div>
+  </div>
+</header>

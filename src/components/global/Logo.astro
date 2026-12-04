@@ -1,0 +1,9 @@
+---
+// Official AL RAYA logo assets only. "reversed" is for navy backgrounds, "icon" is the shield alone.
+interface Props { variant?: 'horizontal' | 'icon'; reversed?: boolean; height?: number; label?: string; }
+const { variant = 'horizontal', reversed = false, height = 48, label = 'AL RAYA | الراية' } = Astro.props;
+const dims = variant === 'icon' ? { w: 253, h: 305 } : { w: 748, h: 305 };
+const file = `/logos/logo-${variant}${reversed ? '-reversed' : ''}.png`;
+const width = Math.round((height * dims.w) / dims.h);
+---
+<img src={file} alt={label} width={width} height={height} decoding="async" />

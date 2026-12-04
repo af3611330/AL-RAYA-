@@ -1,0 +1,31 @@
+---
+import Site from '../../layouts/Site.astro';
+import Crumbs from '../ui/Crumbs.astro';
+import Slot from '../ui/Slot.astro';
+import Icon from '../ui/Icon.astro';
+import FaqBlock from '../ui/FaqBlock.astro';
+import FinalCta from '../ui/FinalCta.astro';
+import { ui, svc, sectors, benefits, type Loc } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+import { getSettings } from '../../lib/sanity';
+import { waHref } from '../../lib/utils';
+const { locale, slug } = Astro.props as { locale: Loc; slug: keyof typeof sectors };
+const s = sectors[slug]; const u = ui[locale]; const p = (x: string) => localePath(x, locale);
+const settings = await getSettings();
+const title = `${s.name[locale]} ${locale === 'ar' ? 'في قطر | الراية' : 'in Qatar | AL RAYA'}`;
+---
+<Site locale={locale} title={title} description={s.intro[locale]} area={s.area}>
+  <section class="page-hero"><div class="wrap">
+    <Crumbs locale={locale} items={[{ label: s.name[locale] }]} />
+    <p class="kicker" style="color:var(--mint);font-weight:600" data-enter>{s.verb[locale]}</p>
+    <h1 data-enter>{s.headline[locale]}</h1><p class="lead" data-enter>{s.intro[locale]}</p>
+    <div class="btn-row" data-enter><a class="btn btn-primary" href={waHref(settings, s.area, locale)} rel="noopener"><Icon name="whatsapp" size={18} />{u.book}</a><a class="btn btn-ghost" href={p('/contact')}>{u.quote}</a></div></div></section>
+  <section class="sec"><div class="wrap edit">
+    <ul class="edit-list">{s.children.map((c) => <li><a href={p('/' + c)}><strong>{svc(c).name[locale]}</strong><span aria-hidden="true">→</span><small>{svc(c).short[locale]}</small></a>
+      {svc(c).children && <div class="sub-chips">{svc(c).children!.map((k) => <a class="chip" href={p('/' + k)}>{svc(k).name[locale]}</a>)}</div>}</li>)}</ul>
+    <Slot alt={s.name[locale]} ratio="4/5" label={`${s.name.en}: sector photo (woman at work)`} />
+  </div></section>
+  <section class="sec band"><div class="wrap"><h2 class="sec-h">{u.benefits}</h2><div class="benefits">{benefits.map((b) => <div><h3>{b.title[locale]}</h3><p>{b.text[locale]}</p></div>)}</div></div></section>
+  <FaqBlock locale={locale} />
+  <FinalCta locale={locale} area={s.area} />
+</Site>

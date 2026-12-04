@@ -1,0 +1,44 @@
+---
+import Site from '../../layouts/Site.astro';
+import Crumbs from '../ui/Crumbs.astro';
+import Icon from '../ui/Icon.astro';
+import { ui, services, type Loc } from '../../lib/content';
+import { getSettings } from '../../lib/sanity';
+import { waHref, tel, display } from '../../lib/utils';
+const { locale } = Astro.props as { locale: Loc };
+const u = ui[locale]; const ar = locale === 'ar'; const t = (en: string, a: string) => (ar ? a : en);
+const s = await getSettings();
+const tsKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+<Site locale={locale} title={t('Contact AL RAYA | Book a Service in Qatar', 'تواصل مع الراية | احجز خدمة في قطر')} description={t('Book pest control, cleaning or housemaid services in Qatar, or request a quote for your business.', 'احجز خدمات مكافحة الحشرات أو التنظيف أو العمالة المنزلية في قطر، أو اطلب عرض سعر لمنشأتك.')}>
+  {tsKey && <script slot="head" is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <section class="page-hero"><div class="wrap"><Crumbs locale={locale} items={[{ label: u.contact }]} />
+    <h1 data-enter>{t('Book a service or ask a question', 'احجز خدمة أو اطرح سؤالًا')}</h1><p class="lead" data-enter>{t('WhatsApp is the fastest way to reach us. You can also call or send a message.', 'واتساب أسرع طريقة للوصول إلينا. يمكنك أيضًا الاتصال أو إرسال رسالة.')}</p></div></section>
+  <section class="sec"><div class="wrap contact-grid">
+    <div>
+      <ul class="info-list">
+        <li><span>{u.pestLine}</span><a href={waHref(s, 'pest', locale)} dir="ltr" rel="noopener"><Icon name="whatsapp" size={18} /> {display(s.phones.whatsappPestCleaning)}</a></li>
+        <li><span>{u.maidLine}</span><a href={tel(s.phones.housemaid)} dir="ltr"><Icon name="phone" size={18} /> {display(s.phones.housemaid)}</a> · <a href={waHref(s, 'housemaid', locale)} rel="noopener">{u.whatsapp}</a></li>
+        <li><span>{u.generalLine}</span><a href={tel(s.phones.general)} dir="ltr"><Icon name="phone" size={18} /> {display(s.phones.general)}</a></li>
+        {s.email && <li><span>{t('Email', 'البريد الإلكتروني')}</span><a href={`mailto:${s.email}`}>{s.email}</a></li>}
+        {s.address[locale] && <li><span>{u.findUs}</span><strong>{s.address[locale]}</strong></li>}
+        {s.hours && <li><span>{u.hours}</span><strong>{s.hours[locale]}</strong></li>}
+      </ul>
+    </div>
+    <form data-form novalidate id="quote" data-required={u.required} data-invalid-phone={u.invalidPhone} data-sending={u.sending} data-sent={u.sent} data-failed={u.failed}>
+      <h2>{u.sendTitle}</h2>
+      <div class="field"><label for="f-type">{u.quoteLead}</label>
+        <select id="f-type" name="type"><option value="individual">{t('Individual', 'فرد')}</option><option value="business">{u.business} ({u.quote})</option></select></div>
+      <div class="field"><label for="f-name">{u.name}</label><input id="f-name" name="name" autocomplete="name" required /><span class="err" data-err="name" aria-live="polite"></span></div>
+      <div class="field"><label for="f-phone">{u.phone}</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required /><span class="err" data-err="phone" aria-live="polite"></span></div>
+      <div class="field"><label for="f-email">{u.email}</label><input id="f-email" name="email" type="email" autocomplete="email" dir="ltr" /></div>
+      <div class="field"><label for="f-service">{u.service}</label>
+        <select id="f-service" name="service">{services.filter((x) => !x.parent).map((x) => <option value={x.name.en}>{x.name[locale]}</option>)}<option value="Other">{u.other}</option></select></div>
+      <div class="field"><label for="f-msg">{u.message}</label><textarea id="f-msg" name="message" required></textarea><span class="err" data-err="message" aria-live="polite"></span></div>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      {tsKey && <div class="cf-turnstile" data-sitekey={tsKey}></div>}
+      <button class="btn btn-primary" type="submit">{u.send}</button>
+      <div class="form-status" data-status role="status" aria-live="polite"></div>
+    </form>
+  </div></section>
+</Site>

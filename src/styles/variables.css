@@ -1,0 +1,30 @@
+:root {
+  /* Approved brand palette only */
+  --navy: #102B46;
+  --teal: #16A085;
+  --mint: #7ED6C0;
+  --white: #F4F7FA;
+  --ink: var(--navy);
+  --ink-soft: color-mix(in srgb, var(--navy) 72%, var(--white));
+  --line: color-mix(in srgb, var(--navy) 14%, var(--white));
+  --mint-wash: color-mix(in srgb, var(--mint) 22%, var(--white));
+
+  --font-en: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font: var(--font-en);
+
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+  --step-2: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --step-3: clamp(1.9rem, 1.5rem + 2vw, 3rem);
+  --step-4: clamp(2.4rem, 1.7rem + 3.5vw, 4.6rem);
+
+  --space-1: .5rem; --space-2: 1rem; --space-3: 1.5rem; --space-4: 2.5rem;
+  --space-5: 4rem;  --space-6: clamp(4rem, 3rem + 5vw, 8rem);
+  --wrap: min(1200px, 100% - 2 * clamp(1.25rem, 4vw, 3rem));
+  --radius: 10px;
+  --header-h: 72px;
+  --ease: cubic-bezier(.22, .8, .2, 1);
+}
+:root:lang(ar) { --font: var(--font-ar); }

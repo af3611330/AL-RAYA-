@@ -1,0 +1,9 @@
+---
+import { ui, faqs, type Loc } from '../../lib/content';
+import { getFaqs, loc } from '../../lib/sanity';
+const { locale, slug } = Astro.props as { locale: Loc; slug?: string };
+const cms = (await getFaqs()).filter((f) => !f.services?.length || (slug && f.services.includes(slug)));
+const list = cms.length ? cms.map((f) => ({ q: loc(f.question, locale), a: loc(f.answer, locale) })) : faqs.map((f) => ({ q: f.q[locale], a: f.a[locale] }));
+---
+<section class="sec" aria-labelledby="h-faq"><div class="wrap"><h2 id="h-faq" class="sec-h">{ui[locale].faq}</h2>
+  <div class="faq-list">{list.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></div></section>

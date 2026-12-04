@@ -1,0 +1,10 @@
+---
+import Route from '../../components/pages/Route.astro';
+import { allSlugs } from '../../lib/routes';
+import { getPosts } from '../../lib/sanity';
+export async function getStaticPaths() {
+  const posts = await getPosts('ar');
+  return [...(await allSlugs()), ...posts.map((p) => 'blog/' + p.slug)].map((slug) => ({ params: { slug } }));
+}
+---
+<Route locale="ar" slug={Astro.params.slug!} />

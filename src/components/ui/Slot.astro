@@ -1,0 +1,9 @@
+---
+// Image slot: shows the CMS/real photo when provided, otherwise a clearly marked brand-pattern placeholder (dev only label).
+const { src, alt = '', ratio = '4/3', label = '', class: cls = '' } = Astro.props;
+---
+{src ? <img class={`slot-img ${cls}`} src={src} alt={alt} loading="lazy" decoding="async" style={`aspect-ratio:${ratio}`} /> :
+  <div class={`slot ${cls}`} style={`aspect-ratio:${ratio}`} role="img" aria-label={alt || label}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".6">{[10,20,30,40,50,60,70,80,90].map((y) => <path d={`M0 ${y} Q25 ${y-8} 50 ${y} T100 ${y}`} />)}</g></svg>
+    {import.meta.env.DEV && <span class="slot-note">[Photo placeholder] {label}</span>}
+  </div>}

@@ -1,0 +1,25 @@
+---
+import Site from '../../layouts/Site.astro';
+import Crumbs from '../ui/Crumbs.astro';
+import Slot from '../ui/Slot.astro';
+import { ui, type Loc } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+import { getPosts, imgUrl } from '../../lib/sanity';
+const { locale } = Astro.props as { locale: Loc };
+const u = ui[locale]; const p = (x: string) => localePath(x, locale); const ar = locale === 'ar';
+const posts = await getPosts(locale);
+const featured = posts.filter((x) => x.featured).slice(0, 1);
+const cats = [...new Set(posts.map((x) => x.category).filter(Boolean))];
+const fmt = (d: string) => new Date(d).toLocaleDateString(ar ? 'ar-QA' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+<Site locale={locale} title={ar ? 'المدونة | الراية' : 'Blog | AL RAYA'} description={ar ? 'أدلة ونصائح حول مكافحة الحشرات والتنظيف والعناية بالمنزل في قطر.' : 'Guides and tips on pest control, cleaning and home care in Qatar.'}>
+  <section class="page-hero"><div class="wrap"><Crumbs locale={locale} items={[{ label: u.blog }]} /><h1 data-enter>{u.blog}</h1></div></section>
+  <section class="sec"><div class="wrap">
+    {posts.length === 0 ? <div class="empty"><p>{u.noPosts}</p></div> : <>
+      <div class="search"><label class="sr" for="q">{u.search}</label><input id="q" type="search" placeholder={u.search} data-search /></div>
+      {cats.length > 0 && <div class="sub-chips" style="margin-bottom:var(--space-4)">{cats.map((c) => <span class="chip">{c}</span>)}</div>}
+      {featured.map((f) => <a class="post-card" href={p('/blog/' + f.slug)} style="margin-bottom:var(--space-4)"><Slot src={imgUrl(f.image, 1200)} alt={f.title} ratio="21/9" /><h2>{f.title}</h2><p>{f.excerpt}</p></a>)}
+      <h2 class="sec-h">{u.latest}</h2>
+      <div class="post-grid">{posts.map((x) => <a class="post-card" data-post data-text={`${x.title} ${x.excerpt ?? ''}`.toLowerCase()} href={p('/blog/' + x.slug)}><Slot src={imgUrl(x.image, 700)} alt={x.title} ratio="3/2" /><small>{x.date ? fmt(x.date) : ''}</small><h3>{x.title}</h3><p>{x.excerpt}</p></a>)}</div></>}
+  </div></section>
+</Site>

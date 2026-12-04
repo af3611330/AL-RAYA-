@@ -1,0 +1,29 @@
+---
+import Site from '../../layouts/Site.astro';
+import Crumbs from '../ui/Crumbs.astro';
+import FinalCta from '../ui/FinalCta.astro';
+import { ui, brand, sectors, type Loc } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+const { locale } = Astro.props as { locale: Loc };
+const u = ui[locale]; const p = (x: string) => localePath(x, locale); const ar = locale === 'ar';
+const t = (en: string, a: string) => (ar ? a : en);
+---
+<Site locale={locale} title={t('About AL RAYA | Pest Control, Cleaning & Home Care in Qatar', 'من نحن | الراية لمكافحة الحشرات والتنظيف والعمالة المنزلية في قطر')} description={t('AL RAYA brings pest control, cleaning and home care together as one trusted service brand in Qatar.', 'تجمع الراية مكافحة الحشرات والتنظيف والعمالة المنزلية كعلامة خدمات موثوقة واحدة في قطر.')}>
+  <section class="page-hero"><div class="wrap"><Crumbs locale={locale} items={[{ label: u.about }]} />
+    <h1 data-enter>{brand.pillars[locale]}</h1><p class="lead" data-enter>{brand.introText[locale]}</p></div></section>
+  <section class="sec"><div class="wrap split">
+    <div><h2>{t('Our mission', 'رسالتنا')}</h2><p>{brand.mission[locale]}</p></div>
+    <div><h2>{t('Our vision', 'رؤيتنا')}</h2><p>{brand.vision[locale]}</p></div></div></section>
+  <section class="sec band"><div class="wrap"><p class="quote-big">{brand.promise[locale]}</p></div></section>
+  <section class="sec"><div class="wrap"><h2 class="sec-h">{t('Our three solutions', 'حلولنا الثلاثة')}</h2>
+    <div class="pillars">
+      {(['pest-control', 'cleaning', 'home-care'] as const).map((k, i) => <a class={`pillar ${['protect', 'clean', 'care'][i]}`} href={p('/' + k)}><div><h3>{sectors[k].verb[locale]}</h3><p>{sectors[k].name[locale]}</p></div><p>{sectors[k].intro[locale]}</p><span class="link-arrow">{u.learn}</span></a>)}
+    </div></div></section>
+  <section class="sec"><div class="wrap"><h2 class="sec-h">{t('Our values', 'قيمنا')}</h2>
+    <div class="about-values">{brand.values.map((v) => <div>{v[locale]}</div>)}</div></div></section>
+  <section class="sec band"><div class="wrap split">
+    <div><h2>{t('Our approach', 'أسلوبنا')}</h2><p>{t('We listen to what you need, agree the service with you, and carry it out. One brand, one point of contact for every kind of space.', 'نستمع إلى ما تحتاجه، ونتفق معك على الخدمة، ثم ننفّذها. علامة واحدة ونقطة تواصل واحدة لكل أنواع الأماكن.')}</p></div>
+    <div><h2>{t('Homes and businesses', 'المنازل والشركات')}</h2><p>{t('AL RAYA serves residential and commercial spaces. Businesses can request a quote for their premises.', 'تخدم الراية المساحات السكنية والتجارية، ويمكن للشركات طلب عرض سعر لمنشآتها.')}</p>
+      <a class="btn btn-primary" href={p('/contact')}>{u.quote}</a></div></div></section>
+  <FinalCta locale={locale} />
+</Site>
